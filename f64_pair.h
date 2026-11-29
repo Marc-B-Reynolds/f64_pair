@@ -94,6 +94,7 @@ static_assert(0, "unknown compiler: fill in the blanks");
 [^8]: *Emulation of the FMA and the correctly-rounded sum of three numbers in rounding-to-nearest floating-point arithmetic*, Graillat & Muller, 2025
        [link](https://inria.hal.science/hal-04575249v2)
 [^9]: *Emulation of 3Sum, 4Sum, the FMA and the FD2 instructions in rounded-to-nearest floating-point arithmetic*, Graillat & Muller, 2024 [link](https://hal.science/hal-04624238)
+[^10]: *Computing ab+cd and other expressions with correct rounding in binary floating-point arithmetic*, Graillat, Muller & Ogita, 2026, [link](https://hal.science/hal-05874593v1)
  */
 
 static inline uint64_t fe_to_bits(double x)     { uint64_t u; memcpy(&u, &x, 8); return u; }
@@ -1301,6 +1302,20 @@ static inline double add3_bf_f64(double a, double b, double c)
 
   return(s.hi+v);
 }
+
+// test if 'x' is a midpoint
+// SEE: [10] Algorithm 6
+static inline int fe_is_midpoint(fe_pair_t x)
+{
+  static const double u  = 0x1.0p-53;  // rounding unit
+  static const double p1 = 2.0*u*u;    // φ₁ = 2u²
+  static const double p2 = 1.0-u;      // φ₂ = 1-u
+
+  double o = fma(x.lo, p1, x.lo);      // ω
+  double e = fma(o,    p2, x.hi);      // e'
+
+  return x.hi != e;
+} 
 
 
 #if !defined(FE_PAIR_IMPLEMENTATION)
