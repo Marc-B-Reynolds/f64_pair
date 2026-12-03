@@ -49,6 +49,29 @@ static inline fe_pair_t prng_fe_12(void)
   return fe_pair(h,l);
 }
 
+
+// like prng_fe_12 except 1/2 have a low word
+// smaller than the rounding unit.
+static inline fe_pair_t prng_fe_12_x(void)
+{
+  uint64_t u = prng_u64() >> 12;
+  uint64_t b = u ^ f64_one_bits_k;
+  double   h = type_pun(b,double);
+  double   l;
+
+  u = prng_u64();
+  b = (u >> 12) ^ f64_one_bits_k;
+  l = type_pun(b,double);
+
+  l *= 0x1.0p-54;
+
+  if (u & 1) l *= 0.5;
+  
+  return fe_pair(h,l);
+}
+
+
+
 // on [0,1)
 // hi bits are fully populated, lo is "almost" (is odd 25% of the time)
 static inline fe_pair_t prng_fe(void)

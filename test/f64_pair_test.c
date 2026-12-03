@@ -19,7 +19,7 @@
 #include "common.h"
 
 // quick spot checks only (mostly to run and display historic peaks)
-#define TRIALS 0x40000
+//#define TRIALS 0x40000
 
 #ifndef TRIALS
 #define TRIALS 0x02800000
@@ -105,7 +105,7 @@ void test_test(void)
 }
 
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // unary ops (double input)
 
 typedef struct {
@@ -285,7 +285,7 @@ void op_d_tests(void)
 }
 
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // unary ops (pair input)
 
 typedef struct {
@@ -461,11 +461,11 @@ void op_p_tests(void)
 
 
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // binary ops
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // f(double,double) 
 
 typedef struct {
@@ -617,7 +617,7 @@ void op_dd_tests(void)
 }
 
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // f(double,pair) 
 
 typedef struct {
@@ -770,7 +770,7 @@ void op_dp_tests(void)
 }
 
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // f(pair,double) 
 
 typedef struct {
@@ -930,7 +930,7 @@ void op_pd_tests(void)
 
 
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
 // f(pair,pair) 
 
 typedef struct {
@@ -1097,7 +1097,55 @@ void op_pp_tests(void)
   }
 }
 
-//**********************************************************
+//────────────────────────────────────────────────────────────────────────────────────
+
+
+inline double mp_dd_add_cr(mpfr_t t0, mpfr_t t1, mpfr_t r, fe_pair_t A, fe_pair_t B)
+{
+  mpfr_set_d(t0,     A.lo, MPFR_RNDN);
+  mpfr_add_d(t0, t0, B.lo, MPFR_RNDN);
+
+  mpfr_set_d(t1,     A.hi, MPFR_RNDN);
+  mpfr_add_d(t1, t1, B.hi, MPFR_RNDN);
+
+  mpfr_add(r, t0,t1,       MPFR_RNDN);
+  
+  return mpfr_get_d(r,     MPFR_RNDN);
+}
+
+
+void result_add_cr_test(void)
+{
+  static const int prec = 1024;
+  
+  mpfr_t t0,t1,r;
+
+  printf("testing:  RN(A+B) (correctly rounded)\n");
+
+  mpfr_init2(t0, prec);
+  mpfr_init2(t1, prec);
+  mpfr_init2(r,  prec);
+
+  for (int i=0; i<TRIALS; i++) {
+    fe_pair_t A  = prng_fe_12_x();
+    fe_pair_t B  = prng_fe_12_x();
+
+    B = fe_neg(B);
+    
+    double    r0 = mp_dd_add_cr(t0,t1,r,A,B);
+    double    r1 = fe_result_add_(A,B);
+
+    
+    if (r0 != r1) {
+      //if (foo != 3) continue;
+      printf("%a %a : %a\n", r0,r1,fabs(r0-r1));
+    }
+  }
+}
+
+
+
+//────────────────────────────────────────────────────────────────────────────────────
 
 int main(void)
 {
@@ -1114,14 +1162,8 @@ int main(void)
   mpfr_init2(mp_e,  128);
   mpfr_init2(mp_t,  128);
   
-#if 0
-  // short-circuit to spot checking of new methods
-  op_d_tests();
-  //op_p_tests();
-  //op_dd_tests();
-  //op_dp_tests();
-  //op_pd_tests();
-  //op_pp_tests();
+#if 1
+  result_add_cr_test();
 #else  
   op_d_tests();
   op_p_tests();
