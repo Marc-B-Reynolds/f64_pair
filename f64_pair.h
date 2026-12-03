@@ -1825,7 +1825,7 @@ static inline fe_triple_t fe_triple_fma_ddd(double a, double b, double c)
 static inline double sum4_cr_f64(double a, double b, double c, double d)
 {
   // [9] algorithm 12 (Sum4)
-  // 67 adds (following fast-path)
+  // 34 adds + extra (see update fe_result_add)
   fe_pair_t x = fe_two_sum(a,b);
   fe_pair_t y = fe_two_sum(c,d);
 
