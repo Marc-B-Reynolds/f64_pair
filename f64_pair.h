@@ -1741,6 +1741,29 @@ static inline double fe_result_add_d(fe_pair_t x, double c)
   return add3_slowpath_f64(s,v);
 }
 
+#if 0
+double fe_result_add_d(fe_pair_t x, double y)
+{
+  // [10] algorithm 9 (CR-DWPlusDW) modified
+  fe_pair_t s = fe_two_sum(x.hi, y);           // 6 adds
+  fe_pair_t e = fe_two_sum(s.lo, x.lo);        // 6 adds
+  fe_pair_t w = fe_fast_sum(s.hi, e.hi);       // 3 adds
+  double    z;
+
+  // rework below here to be less branchy
+  if (w.lo == 0.0 || e.lo == 0.0)
+    z = w.hi + e.lo;
+  else {
+    if (!fe_is_midpoint(w) || ((w.lo > 0)^(e.lo > 0)))
+      z = w.hi;
+    else
+      z = fma(1.5,w.lo,w.hi);
+  }
+  
+  return z;
+}
+#endif
+
 
 // RN(x+c) : given |x| > |c|
 static inline double fe_result_oadd_d(fe_pair_t x, double c)
