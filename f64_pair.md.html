@@ -18,7 +18,7 @@ typedef struct { double hi,lo; } fr_pair_t;
 [Listing [pairty]: The data types]
 
 \\
-The first structure (`fe_pair_t`) is for *standard* floating point expanion which requires 
+The first structure (`fe_pair_t`) is for *standard* floating point expanion which requires `x.hi + x.lo == x.hi` to be true when evaluated (
 
 
 foo bar baz
@@ -35,8 +35,8 @@ testing `uint64_t foo = x;`
 
 The methods work for almost all IEEE style floating-point formats.
 
-1. compiled with no relaxation of floating-point operations. (TODO: need to review if contraction break anything)
-2. assumes subnormal (denormals) number support
+1. compiled with no relaxation of floating-point operations which can change the error bound.
+2. assumes subnormal (denormals) number support (not not disabled)
 3. the quoted bounds below will have some limitations on the number of precision bits which vary depending on the algorithm in question. Not any issue for single or double precision but
 4. 
 
@@ -108,14 +108,6 @@ Multiplying by a power-of-two value $s$ is simply two products:
 fe_pair_t fe_mul_pot(double s, fe_pair_t x)
 fr_pair_t fe_mul_pot(double s, fr_pair_t x)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ 
-
-
-
-
-| method            | op                  |
-| :---              | :---:               |
-| {fe,fr}_copysign  |                     |
-|                   |                     |
 
 
 
@@ -235,11 +227,12 @@ static inline double fr_result(fr_pair_t x) { return x.hi+x.lo; }
 
 <br>
 
-foo
-
+Composed and bespoke methods that return a double
 
 | method            | op                  |  bound   |fops| div|fma | mul| add| notes    |
 | :---              | :---                | -------- |---:|---:|---:|---:|---:|  :---           |
+| fe_result_add     | $(a)+(b)$           | CR       |    |    |    |    |    |                 |
+| fe_result_oadd    | $(a)+(b)$           | CR       |    |    |    |    |    |  $(a) \ge (b)$  |
 | fr_result_mul_d   |                     |          |    |    |    |    |    |                 |
 | fe_result_mul_d   |                     |          |    |    |    |    |    |                 |
 | fe_result_add_d   |                     |          |    |    |    |    |    |                 |
@@ -359,6 +352,9 @@ References
 
 [^JR2016]: *"On relative errors of floating-point operations: optimal bounds and applications"*, Claude-Pierre Jeannerod, Siegfried M. Rump, 2016 ([PDF](https://hal.inria.fr/hal-00934443))
 [^cpj15]:  *"Exploiting structure in floating-point arithmetic"*, Claude-Pierre Jeannerod, 2015 ([PDF]())
+
+[^10]: *"Computing ab+cd and other expressions with correct rounding in binary floating-point arithmetic"*, Graillat, Muller & Ogita, 2026, [link](https://hal.science/hal-05874593v1)
+
 
 
 
